@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>My TODOs</title>
+    <link rel="stylesheet" href="https://cdn.simplecss.org/simple.min.css" />
+  </head>
+  <body>
+    <h1>My TODOs</h1>
+
+    <form method="post" action="{% url 'todo_create' %}">
+      {% csrf_token %}
+      <input type="text" name="title" placeholder="New TODO title" required />
+      <input type="date" name="due_date" />
+      <textarea
+        name="description"
+        placeholder="Description (optional)"
+      ></textarea>
+      <button type="submit">Add</button>
+    </form>
+
+    <hr />
+
+    <ul>
+      {% for todo in todos %}
+      <li>
+        <form
+          method="post"
+          action="{% url 'todo_toggle_complete' todo.pk %}"
+          style="display: inline"
+        >
+          {% csrf_token %}
+          <button type="submit">
+            {% if todo.is_completed %}✅{% else %}⬜{% endif %}
+          </button>
+        </form>
+
+        <strong>
+          {% if todo.is_completed %}
+          <s>{{ todo.title }}</s>
+          {% else %} {{ todo.title }} {% endif %}
+        </strong>
+
+        {% if todo.due_date %} – due {{ todo.due_date }} {% endif %}
+
+        <a href="{% url 'todo_update' todo.pk %}">Edit</a>
+
+        <form
+          method="post"
+          action="{% url 'todo_delete' todo.pk %}"
+          style="display: inline"
+        >
+          {% csrf_token %}
+          <button type="submit">Delete</button>
+        </form>
+      </li>
+      {% empty %}
+      <li>No TODOs yet. Add one above!</li>
+      {% endfor %}
+    </ul>
+  </body>
+</html>
